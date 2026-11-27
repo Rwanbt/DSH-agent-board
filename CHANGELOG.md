@@ -4,6 +4,37 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-11-27
+
+The compatibility release: the panel comes back on DSH 0.2.2-rc.5.
+
+### Fixed
+
+- **The client half parked instead of mounting.** It declared
+  `inject: ['slots', 'uiSession', 'uiSession.sessionStatus']`, but Cordis
+  resolves an injected name against the flat service registry: nothing provides
+  a service literally named `uiSession.sessionStatus`, so the fiber stayed
+  inactive, `apply` never ran, and the board lost its `main` panel and its
+  sidebar entry with no error beyond a console line. DSH 0.2.2-rc.5 removed the
+  separate `@deepseek-ai/dsh-client-ui-session-status` module and publishes the
+  status map as a plain property of the `uiSession` service (also exposed as a
+  root hook), which `src/client/core.js` already reads defensively. The plugin
+  now injects `['slots', 'uiSession']` only.
+- **`dsh.client.inject` named a module that does not exist.** The field is a
+  client-module dependency list, not a service list; it now names the modules
+  that provide the services the panel uses
+  (`@deepseek-ai/dsh-client-locale`, `@deepseek-ai/dsh-client-ui-renderer`,
+  `@deepseek-ai/dsh-client-ui-session`) instead of the removed
+  `@deepseek-ai/dsh-client-ui-session-status`, then a placeholder `slots`.
+- **`scripts/capture-demo-screenshots.mjs` no longer pins the inject list** of
+  the generated bundle: it locates the returned plugin declaration by prefix, so
+  a compatibility-driven inject change cannot break the demo capture.
+
+### Changed
+
+- `dsh.compatibility.dshReleases` also declares `0.2.2-rc.5` compatible; the
+  panel was verified live on an installed 0.2.2-rc.5 profile.
+
 ## [0.3.0] - 2026-11-15
 
 The load release: the board stops counting STARTS per hour and starts measuring

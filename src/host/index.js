@@ -98,7 +98,7 @@ export const inject = ['agents', 'webServer', 'connection', 'workspaceRegistry']
  * `tests/release-version.test.js` now pins all three to the newest changelog
  * entry.
  */
-export const BUILD_VERSION = '0.3.0'
+export const BUILD_VERSION = '0.3.1'
 
 const API_PATH = '/dsh-agent-board/api/v2'
 const TICK_MS = 4000

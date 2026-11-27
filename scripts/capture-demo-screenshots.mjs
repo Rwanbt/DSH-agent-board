@@ -416,8 +416,11 @@ async function buildPage() {
   await ensure(REACT_DOM, join(WORK, 'react-dom.js'))
 
   const bundle = await readFile(join(ROOT, 'src', 'client.js'), 'utf8')
-  const marker = "    return { name: 'dsh-agent-board/client', inject: ['slots'], apply }"
-  if (!bundle.includes(marker)) throw new Error('client bundle shape changed: cannot inject the demo surface')
+  // Match the returned plugin declaration by its prefix only: the inject list is
+  // a DSH-compatibility detail that changes across releases, and a demo script
+  // has no business pinning it.
+  const marker = bundle.match(/\n(\s*return \{ name: 'dsh-agent-board\/client'[^\n]*\})/)?.[1]
+  if (marker === undefined) throw new Error('client bundle shape changed: cannot inject the demo surface')
   const exposed = [
     'createBoardStore', 'dabMakePage', 'DAB_CSS', 'dabInjectStyles',
   ].join(', ')

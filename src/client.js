@@ -4981,6 +4981,11 @@ function createBoardStore(ctx, options = {}) {
       any = true
     }
     const uiSession = service('uiSession')
+    // `sessionStatus` is a PROPERTY of the uiSession service (DSH 0.2.2-rc.5 also
+    // publishes it as a root hook). It is not a separate service, so the plugin
+    // must not declare `uiSession.sessionStatus` in its inject list: Cordis
+    // matches injected names against the flat service registry, and an unknown
+    // name parks the whole plugin instead of failing loudly.
     if (typeof uiSession?.sessionStatus?.subscribe === 'function') {
       unsubscribers.push(uiSession.sessionStatus.subscribe(bump))
       any = true
@@ -12179,6 +12184,6 @@ function apply(ctx) {
 }
 
 
-    return { name: 'dsh-agent-board/client', inject: ['slots', 'uiSession', 'uiSession.sessionStatus'], apply }
+    return { name: 'dsh-agent-board/client', inject: ['slots', 'uiSession'], apply }
   },
 })
